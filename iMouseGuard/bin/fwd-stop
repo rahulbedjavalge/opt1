@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+[ -f /opt1/iMouseGuard/logs/forwarder.pid ] && kill "$(cat /opt1/iMouseGuard/logs/forwarder.pid)" 2>/dev/null || true
+echo "forwarder_stopped"

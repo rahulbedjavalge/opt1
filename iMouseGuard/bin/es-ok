@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+ss -ltn | grep -q ':9001 ' && exit 0 || exit 1

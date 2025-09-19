@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SV="/run/service"
+
+echo "=== iMouseGuard Status ==="
+
+if ss -ltn | grep -q ':9000'; then
+  echo "Event Server (9000): RUNNING"
+else
+  echo "Event Server (9000): not running"
+fi
+
+if ss -ltn | grep -q ':9001'; then
+  echo "Event Server (9001): RUNNING"
+else
+  echo "Event Server (9001): not running"
+fi
+
+if [ -d "$SV/imouse-forwarder" ]; then
+  if s6-svstat "$SV/imouse-forwarder" | grep -q 'up'; then
+    echo "Forwarder: RUNNING"
+  else
+    echo "Forwarder: not running"
+  fi
+else
+  echo "Forwarder: not installed"
+fi
+
+if [ -d "$SV/imouse-behavior" ]; then
+  if s6-svstat "$SV/imouse-behavior" | grep -q 'up'; then
+    echo "Behavior Watcher: RUNNING"
+  else
+    echo "Behavior Watcher: not running"
+  fi
+else
+  echo "Behavior Watcher: not installed"
+fi

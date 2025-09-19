@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SV="/run/service"
+echo "[guard-stop] stopping iMouseGuard services"
+
+# forwarder
+[ -d "$SV/imouse-forwarder" ] && { s6-svc -d "$SV/imouse-forwarder" || true; echo "  - forwarder: down"; } || echo "  - forwarder: not linked"
+# behavior watcher (optional)
+[ -d "$SV/imouse-behavior" ] && { s6-svc -d "$SV/imouse-behavior" || true; echo "  - behavior: down"; } || echo "  - behavior: not linked"
+
+echo "[guard-stop] done."

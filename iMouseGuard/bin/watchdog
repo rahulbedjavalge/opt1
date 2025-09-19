@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -e
+ts() { date '+%F %T'; }
+# ES
+if ! /opt1/iMouseGuard/bin/es-ok; then
+  echo "$(ts) restarting ES"
+  /opt1/iMouseGuard/bin/es-start
+fi
+# Forwarder
+if ! /opt1/iMouseGuard/bin/fwd-ok; then
+  echo "$(ts) restarting forwarder"
+  /opt1/iMouseGuard/bin/fwd-start
+fi

@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+DIR="/opt1/iMouseGuard"
+SV="/run/service"
+LOG_FWD="$DIR/logs/forwarder.log"
+LOG_WCH="$DIR/logs/behavior.log"
+
+echo "[guard-start] starting iMouseGuard services"
+
+# make sure s6 sees our services
+mkdir -p "$SV"
+
+# forwarder
+if [ -d /etc/service/imouse-forwarder ]; then
+  ln -sf /etc/service/imouse-forwarder "$SV/imouse-forwarder"
+  s6-svscanctl -t "$SV" >/dev/null 2>&1 || true
+  s6-svc -u "$SV/imouse-forwarder"
+  echo "  - forwarder: up"
+else
+  echo "  - forwarder: service not installed at /etc/service/imouse-forwarder"
+fi
+
+# behavior watcher (optional)
+if [ -d /etc/service/imouse-behavior ]; then
+  ln -sf /etc/service/imouse-behavior "$SV/imouse-behavior"
+  s6-svscanctl -t "$SV" >/dev/null 2>&1 || true
+  s6-svc -u "$SV/imouse-behavior"
+  echo "  - behavior: up"
+else
+  echo "  - behavior: service not installed at /etc/service/imouse-behavior"
+fi
+
+# show ES probe without touching ES
+echo
+echo "[guard-start] probing Event Server (we do NOT start/stop it)"
+ss -ltn | egrep -q ':9000 ' && echo "  - ES 9000: listening" || echo "  - ES 9000: not listening"
+ss -ltn | egrep -q ':9001 ' && echo "  - ES 9001: listening" || echo "  - ES 9001: not listening"
+
+# quick summary of last log lines
+echo
+[ -f "$LOG_FWD" ] && { echo "[forwarder.log]"; tail -n 5 "$LOG_FWD"; } || true
+[ -f "$LOG_WCH" ] && { echo "[behavior.log]"; tail -n 5 "$LOG_WCH"; } || true
+echo "[guard-start] done."

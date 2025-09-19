@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Logs
+*.log
+*.pid
+logs/
+
+# Environment
+.env
+env/prod.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.swp
+*.swo
+var/
+
+# VSCode
+.vscode/
+
+# Ignore compiled binaries
+bin/*.exe
+bin/*.dll
+bin/*.o
+bin/*.out
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/

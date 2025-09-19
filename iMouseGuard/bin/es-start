@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+pkill -f 'zmeventnotification.pl --config /opt1/iMouseGuard/config/zmes_ws_only_9001.ini' 2>/dev/null || true
+sudo -u www-data nohup /usr/bin/zmeventnotification.pl \
+  --config /opt1/iMouseGuard/config/zmes_ws_only_9001.ini --debug \
+  > /opt1/iMouseGuard/logs/es-9001.log 2>&1 &
+echo $! > /opt1/iMouseGuard/logs/es-9001.pid

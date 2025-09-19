@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+export PYTHONUNBUFFERED=1
+source /opt1/iMouseGuard/venv/bin/activate
+nohup python -u /opt1/iMouseGuard/bin/zmes_ws_to_telegram.py >> /opt1/iMouseGuard/logs/forwarder.log 2>&1 &
+echo $! > /opt1/iMouseGuard/logs/forwarder.pid
+echo "forwarder_started"

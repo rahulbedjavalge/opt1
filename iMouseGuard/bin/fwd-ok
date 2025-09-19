@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+pgrep -af zmes_ws_to_telegram.py >/dev/null
