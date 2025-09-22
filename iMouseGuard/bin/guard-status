@@ -1,37 +1,42 @@
-#!/usr/bin/env bash
 set -euo pipefail
-SV="/run/service"
+
+LOG_FWD="/opt1/iMouseGuard/logs/forwarder.log"
 
 echo "=== iMouseGuard Status ==="
 
-if ss -ltn | grep -q ':9000'; then
-  echo "Event Server (9000): RUNNING"
+# Event Server on 9001 only
+if ss -ltn | grep -qE 'LISTEN.+:9001'; then
+  # show a PID if we can
+  ES_PID=$(pgrep -af 'zmeventnotification.pl' | awk 'NR==1{print $1}')
+  [ -n "${ES_PID:-}" ] && echo "Event Server: RUNNING on 9001 (pid ${ES_PID})" || echo "Event Server: RUNNING on 9001"
 else
-  echo "Event Server (9000): not running"
+  echo "Event Server: not running on 9001"
 fi
 
-if ss -ltn | grep -q ':9001'; then
-  echo "Event Server (9001): RUNNING"
-else
-  echo "Event Server (9001): not running"
-fi
-
-if [ -d "$SV/imouse-forwarder" ]; then
-  if s6-svstat "$SV/imouse-forwarder" | grep -q 'up'; then
+# Forwarder process + WS status
+if pgrep -af 'zmes_ws_to_telegram.py' >/dev/null 2>&1; then
+  if [ -f "$LOG_FWD" ]; then
+    # look at the most recent connection outcome
+    LAST_LINE=$(tac "$LOG_FWD" 2>/dev/null | egrep -m1 'auth_reply|ws_error|ws_connect' || true)
+    if echo "$LAST_LINE" | grep -q 'auth_reply' && echo "$LAST_LINE" | grep -q 'Success'; then
+      echo "Forwarder: RUNNING (WS connected)"
+    elif echo "$LAST_LINE" | grep -q 'ws_error'; then
+      # show a short error hint
+      ERR=$(echo "$LAST_LINE" | sed 's/.*ws_error *//')
+      echo "Forwarder: RUNNING (WS error: $ERR)"
+    else
+      echo "Forwarder: RUNNING"
+    fi
+  else
     echo "Forwarder: RUNNING"
-  else
-    echo "Forwarder: not running"
   fi
 else
-  echo "Forwarder: not installed"
+  echo "Forwarder: not running"
 fi
 
-if [ -d "$SV/imouse-behavior" ]; then
-  if s6-svstat "$SV/imouse-behavior" | grep -q 'up'; then
-    echo "Behavior Watcher: RUNNING"
-  else
-    echo "Behavior Watcher: not running"
-  fi
+# Behavior watcher (if you add it later)
+if pgrep -af 'imouse_behavior_watch.py' >/dev/null 2>&1; then
+  echo "Behavior Watcher: RUNNING"
 else
-  echo "Behavior Watcher: not installed"
+  echo "Behavior Watcher: not running"
 fi
