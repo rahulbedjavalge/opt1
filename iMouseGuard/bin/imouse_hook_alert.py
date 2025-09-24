@@ -2,8 +2,7 @@
 import sys, os, json, time, re, urllib.parse, urllib.request
 from urllib.parse import urljoin
 
-ENV_FILES = ("/opt1/iMouseGuard/env/prod.env", "/opt/iMouseGuard/env/prod.env")
-
+ENV_FILES = ("/opt1/iMouseGuard/env/prod.env")
 def _clean(v):
     if v is None: return ""
     v = str(v).strip()
